@@ -31,6 +31,7 @@ func New(repo *git.Repo, webDir string, log *logger.Logger) *Server {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.HandleFunc("GET /api/v1/repo", s.getRepo)
 	mux.HandleFunc("POST /api/v1/repo/init", s.initRepo)
