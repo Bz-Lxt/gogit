@@ -55,11 +55,8 @@ func (r *Repo) Changes(oid string) ([]Change, error) {
 	}
 	out := make([]Change, 0, len(cur)+len(prev))
 	for p, curE := range cur {
-		prevE, ok := prevPtr[p]
-		switch {
-		case !ok:
-			out = append(out, Change{Path: p, State: ChangeAdded})
-		case prevE.OID != curE.OID:
+		prevE := prevPtr[p]
+		if prevE.OID != curE.OID {
 			out = append(out, Change{Path: p, State: ChangeModified})
 		}
 	}
