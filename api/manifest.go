@@ -31,8 +31,6 @@ func newManifestRing(limit int) *manifestRing {
 
 // seal records a new manifest entry with the next sequence number and returns it.
 func (m *manifestRing) seal(head, branch, ts string) Manifest {
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	next := m.seq + 1
 	entry := Manifest{Seq: next, Head: head, Branch: branch, SealedAt: ts}
 	m.entries = append([]Manifest{entry}, m.entries...)
