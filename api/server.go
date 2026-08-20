@@ -14,11 +14,12 @@ import (
 )
 
 type Server struct {
-	repo   *git.Repo
-	webDir string
-	log    *logger.Logger
-	mu     sync.Mutex
-	loc    *time.Location
+	repo      *git.Repo
+	webDir    string
+	log       *logger.Logger
+	mu        sync.Mutex
+	loc       *time.Location
+	manifests *manifestRing
 }
 
 func New(repo *git.Repo, webDir string, log *logger.Logger) *Server {
@@ -26,7 +27,7 @@ func New(repo *git.Repo, webDir string, log *logger.Logger) *Server {
 	if err != nil {
 		loc = time.FixedZone("GMT+8", 8*3600)
 	}
-	return &Server{repo: repo, webDir: webDir, log: log, loc: loc}
+	return &Server{repo: repo, webDir: webDir, log: log, loc: loc, manifests: newManifestRing(64)}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -51,6 +52,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/checkout", s.checkout)
 	mux.HandleFunc("POST /api/v1/merge", s.merge)
 	mux.HandleFunc("GET /api/v1/objects/{hash}", s.inspect)
+	mux.HandleFunc("POST /api/v1/manifest", s.sealManifest)
+	mux.HandleFunc("GET /api/v1/manifest", s.listManifests)
 	mux.HandleFunc("/", s.spa)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
