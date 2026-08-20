@@ -514,6 +514,10 @@ func (r *Repo) Inspect(oid string) (map[string]any, error) {
 			return nil, err
 		}
 		c.Hash = oid
+		changes, err := r.Changes(oid)
+		if err != nil {
+			return nil, err
+		}
 		return map[string]any{
 			"type":         typ,
 			"hash":         oid,
@@ -522,6 +526,7 @@ func (r *Repo) Inspect(oid string) (map[string]any, error) {
 			"author":       c.Author,
 			"message":      c.Message,
 			"committed_at": c.CommittedAt,
+			"changes":      changes,
 		}, nil
 	default:
 		return nil, fmt.Errorf("%w: unknown type", ErrValidation)
